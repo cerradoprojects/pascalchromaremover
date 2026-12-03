@@ -465,17 +465,39 @@ function applyView() {
 
 let customBg = "";          // cor escolhida no seletor livre ("" = vale um dos quadradinhos)
 let previewAlpha = false;   // o teste de 5 s atual tem transparência de verdade (WebM)
+let bgImgURL = "";          // imagem do próprio computador usada como fundo de teste (fica guardada neste navegador)
+try { bgImgURL = localStorage.getItem("pascal.bgImg") || ""; } catch (e) {}
+// Cenas prontas: desenhadas no tamanho do quadro (acompanham o zoom e o arrastar).
+const SCENES = {
+  "scene:studio": ["radial-gradient(circle at 50% 35%,#4b6fa8,#0b1424 75%)", "100% 100%"],
+  "scene:sunset": ["linear-gradient(180deg,#ffb36b,#d6457a 55%,#2b1846)", "100% 100%"],
+  "scene:light": ["linear-gradient(135deg,#f4f1ea,#c9d1da)", "100% 100%"],
+  "scene:stripes": ["repeating-linear-gradient(45deg,#fff 0 24px,#111 24px 48px)", "auto"],
+};
 function currentBg() {
-  const b = document.querySelector("#bgSeg button.on");
+  const b = document.querySelector("#bgSeg button.on, #sceneSeg button.on");
   return b ? b.dataset.bg : (customBg || "#000");
+}
+function paintBg(outer, inner, on, w, h, bg) {
+  const scene = bg === "img" ? (bgImgURL ? [`url("${bgImgURL}")`, "cover"] : null) : SCENES[bg];
+  outer.classList.toggle("check", on && bg === "check");
+  if (on && scene) {
+    outer.style.background = "#0a0a0a";
+    inner.style.backgroundImage = scene[0];
+    inner.style.backgroundSize = scene[1];
+    inner.style.backgroundPosition = "center";
+    if (w) { inner.style.width = w + "px"; inner.style.height = h + "px"; }
+    inner.classList.add("bgimg");
+  } else {
+    outer.style.background = on ? (bg === "check" || bg === "img" ? "" : bg) : "#000";
+    inner.style.backgroundImage = "";
+    inner.classList.remove("bgimg");
+  }
 }
 function applyBg() {
   const bg = currentBg();
-  vp.classList.toggle("check", live.transparent && bg === "check");
-  vp.style.background = live.transparent ? (bg === "check" ? "" : bg) : "#000";
-  const vw = $("videoWrap");
-  vw.classList.toggle("check", previewAlpha && bg === "check");
-  vw.style.background = previewAlpha ? (bg === "check" ? "" : bg) : "#000";
+  paintBg(vp, layer, live.transparent, live.w, live.h, bg);
+  paintBg($("videoWrap"), $("vStage"), previewAlpha, $("video").videoWidth, $("video").videoHeight, bg);
   $("bgBox").style.opacity = (live.transparent || previewAlpha) ? "1" : ".5";
 }
 
@@ -542,6 +564,7 @@ vid.addEventListener("loadedmetadata", () => {
   if (vz.fit) vFit();
   vApply();
   vw.classList.add("has");
+  applyBg();                                    // a cena/imagem de fundo acompanha o tamanho do vídeo
   $("vZoomHint").hidden = false;
   vSync();
 });
@@ -643,12 +666,46 @@ $("cmpProc").onclick = () => setCmp("proc");
 $("cmpSplit").onclick = () => setCmp("split");
 $("cmpOrig").onclick = () => setCmp("orig");
 
-document.querySelectorAll("#bgSeg button").forEach((b) => {
-  b.onclick = () => { document.querySelectorAll("#bgSeg button").forEach((x) => x.classList.toggle("on", x === b)); $("bgPickBox").classList.remove("on"); applyBg(); };
+function pickBgButton(b) {
+  document.querySelectorAll("#bgSeg button, #sceneSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  $("bgPickBox").classList.remove("on");
+  applyBg();
+}
+document.querySelectorAll("#bgSeg button, #sceneSeg button").forEach((b) => {
+  b.onclick = () => {
+    if (b.id === "bgImgBtn" && (!bgImgURL || b.classList.contains("on"))) { $("bgImgFile").value = ""; $("bgImgFile").click(); return; }
+    pickBgButton(b);
+  };
+});
+function showBgThumb() {
+  const b = $("bgImgBtn");
+  b.style.backgroundImage = bgImgURL ? `url("${bgImgURL}")` : "";
+  b.textContent = bgImgURL ? "" : "🖼";
+}
+showBgThumb();
+$("bgImgFile").addEventListener("change", () => {
+  const f = $("bgImgFile").files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = () => {
+    // reduz para no máximo 1920 px no lado maior, para caber na memória do navegador e ser lembrada
+    const k = Math.min(1, 1920 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    bgImgURL = c.toDataURL("image/jpeg", 0.88);
+    try { localStorage.setItem("pascal.bgImg", bgImgURL); } catch (e) {}
+    showBgThumb();
+    pickBgButton($("bgImgBtn"));
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); alert(T("Não consegui abrir essa imagem. Tente um arquivo JPG ou PNG.")); };
+  im.src = url;
 });
 $("bgPick").addEventListener("input", () => {
   customBg = $("bgPick").value;
-  document.querySelectorAll("#bgSeg button").forEach((x) => x.classList.remove("on"));
+  document.querySelectorAll("#bgSeg button, #sceneSeg button").forEach((x) => x.classList.remove("on"));
   $("bgPickBox").classList.add("on");
   applyBg();
 });

@@ -135,7 +135,7 @@
           <button data-z="4">400%</button>
           <button data-z="8">800%</button>
         </div>
-        <div class="bgbox" id="bgBox" title="Cor de fundo por trás da pessoa (só aparece quando a saída é transparente)">
+        <div class="bgbox" id="bgBox" title="Fundo de teste por trás da pessoa: cores, cenas ou uma imagem sua (só aparece quando a saída é transparente)">
           <span class="muted">Fundo</span>
           <div class="seg" id="bgSeg">
             <button data-bg="#000" class="on" style="--c:#000" title="Preto"></button>
@@ -149,6 +149,14 @@
             <button data-bg="check" class="chk" title="Xadrez"></button>
           </div>
           <label class="bgpick" id="bgPickBox" title="Escolher qualquer outra cor"><input type="color" id="bgPick" value="#7a3fb8"></label>
+          <div class="seg" id="sceneSeg">
+            <button data-bg="scene:studio" class="scene" title="Cena: estúdio azul"></button>
+            <button data-bg="scene:sunset" class="scene" title="Cena: pôr do sol"></button>
+            <button data-bg="scene:light" class="scene" title="Cena: parede clara"></button>
+            <button data-bg="scene:stripes" class="scene" title="Cena: listras (mostra qualquer sobra na borda)"></button>
+            <button data-bg="img" id="bgImgBtn" class="scene" title="Usar uma imagem sua como fundo (clique de novo para trocar)">🖼</button>
+          </div>
+          <input type="file" id="bgImgFile" accept="image/*" hidden>
         </div>
         <button id="btnFull" class="soft small fullbtn" title="Tela cheia (tecla F)">⛶ Tela cheia</button>
       </div>

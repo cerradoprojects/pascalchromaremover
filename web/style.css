@@ -110,6 +110,14 @@ body.fullview #previewNote,body.fullview #reportBox{display:none}
 #bgSeg button{width:24px;height:26px;padding:0;background:var(--c)}
 #bgSeg button.on{outline:2px solid var(--pri);outline-offset:-3px;background:var(--c)}
 #bgSeg button.chk{background:conic-gradient(#888 25%,#ccc 0 50%,#888 0 75%,#ccc 0) 0 0/10px 10px}
+#sceneSeg button{width:26px;height:26px;padding:0;font-size:14px;line-height:26px;background-size:cover;background-position:center}
+#sceneSeg button.on{outline:2px solid var(--pri);outline-offset:-3px;color:#fff}
+#sceneSeg button[data-bg="scene:studio"]{background-image:radial-gradient(circle at 50% 35%,#4b6fa8,#0b1424 75%)}
+#sceneSeg button[data-bg="scene:sunset"]{background-image:linear-gradient(180deg,#ffb36b,#d6457a 55%,#2b1846)}
+#sceneSeg button[data-bg="scene:light"]{background-image:linear-gradient(135deg,#f4f1ea,#c9d1da)}
+#sceneSeg button[data-bg="scene:stripes"]{background-image:repeating-linear-gradient(45deg,#fff 0 4px,#111 4px 8px)}
+#bgImgBtn{background:#0d1310}
+#layer.bgimg,#vStage.bgimg{background-repeat:no-repeat}
 #liveWrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 #viewport{position:relative;flex:1;min-height:0;background:#000;border-radius:10px;overflow:hidden;cursor:grab;user-select:none;border:1px solid var(--line)}
 #viewport.drag{cursor:grabbing}
